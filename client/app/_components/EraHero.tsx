@@ -171,18 +171,19 @@ export default function EraHero({ initial }: { initial: Stay | null }) {
               </p>
             </Parallax>
 
-            {/* The plan's opening: its line about the hotel and its three buttons */}
-            <p className="fade-up mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-bone/90 sm:text-base" style={{ animationDelay: "650ms" }}>
+            {/* The plan's opening: its line about the hotel and its three buttons. The hero has a fixed height, so
+                on phones the text is smaller and the buttons compact, leaving room for the season switch and search. */}
+            <p className="fade-up mx-auto mt-3 max-w-xl text-[13px] leading-snug text-bone/90 sm:mt-5 sm:text-base sm:leading-relaxed" style={{ animationDelay: "650ms" }}>
               {hotelHome.intro}
             </p>
-            <div className="fade-up mt-5 flex flex-wrap items-center justify-center gap-2 sm:gap-3" style={{ animationDelay: "750ms" }}>
+            <div className="fade-up mt-3 flex flex-wrap items-center justify-center gap-1.5 sm:mt-5 sm:gap-3" style={{ animationDelay: "750ms" }}>
               {hotelHome.actions.map((a, i) =>
                 a.own ? (
-                  <Link key={a.label} href={a.href} className={i === 0 ? "btn-gold" : "btn-outline-light"}>
+                  <Link key={a.label} href={a.href} className={cn(i === 0 ? "btn-gold" : "btn-outline-light", "max-sm:px-3 max-sm:py-2 max-sm:text-[9.5px] max-sm:tracking-[0.14em]")}>
                     {a.label}
                   </Link>
                 ) : (
-                  <a key={a.label} href={a.href} className={i === 0 ? "btn-gold" : "btn-outline-light"}>
+                  <a key={a.label} href={a.href} className={cn(i === 0 ? "btn-gold" : "btn-outline-light", "max-sm:px-3 max-sm:py-2 max-sm:text-[9.5px] max-sm:tracking-[0.14em]")}>
                     {a.label}
                   </a>
                 ),
