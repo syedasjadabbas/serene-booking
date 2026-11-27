@@ -120,7 +120,7 @@ export default function Checkout() {
             {status !== "authenticated" && (
               <div className="flex flex-wrap items-center justify-between gap-4 bg-sky-light px-5 py-4 text-sm text-ink/80 sm:px-6">
                 <span>Sign in to book faster and see this booking in your account.</span>
-                <Link href={`/login?next=${encodeURIComponent(`/book?${paramsKey}`)}`} className="btn-secondary roll-host py-2.5"><RollText>Sign in</RollText></Link>
+                <Link href={`/login?next=${encodeURIComponent(`/checkout?${paramsKey}`)}`} className="btn-secondary roll-host py-2.5"><RollText>Sign in</RollText></Link>
               </div>
             )}
 

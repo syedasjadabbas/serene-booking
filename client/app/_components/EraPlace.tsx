@@ -4,9 +4,10 @@ import Image from "next/image";
 import { usePropertyQuery } from "@/global/api/endpoints/propertyApi";
 import { Parallax, Reveal, SplitLines } from "@/global/components/motion";
 import { asset } from "@/global/lib/asset";
+import { hotelHome } from "../_lib/hotelHome";
 
 // The place: a full-bleed landscape that drifts behind the name of the location, with drive times
-// in small capitals along the bottom.
+// in small capitals along the bottom; then the plan's note on the town and its two onward links.
 export default function EraPlace() {
   const { data: p } = usePropertyQuery();
   const distances = (p?.distances ?? []).slice(0, 4);
@@ -27,6 +28,17 @@ export default function EraPlace() {
         </h2>
         <Reveal delay={200}>
           <p className="mt-8 font-display text-3xl text-bone sm:text-4xl">Khyber Pakhtunkhwa</p>
+        </Reveal>
+        <Reveal delay={300} className="mt-10 max-w-xl">
+          <h3 className="caps">{hotelHome.place.t}</h3>
+          <p className="mt-4 text-[15px] leading-relaxed text-bone/85 sm:text-base">{hotelHome.place.text}</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            {hotelHome.place.links.map((l) => (
+              <a key={l.href} href={l.href} className="btn-outline-light">
+                {l.label}
+              </a>
+            ))}
+          </div>
         </Reveal>
       </div>
 

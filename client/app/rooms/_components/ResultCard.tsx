@@ -29,7 +29,7 @@ export default function ResultCard({ result, stay, filters }: { result: Availabi
       <div className="min-w-0 p-5 sm:p-6">
         <p className="caps flex flex-wrap items-center gap-x-2 gap-y-1 text-ink/50">
           <MapPin className="h-3.5 w-3.5" />
-          <Link href="/contact" className="underline decoration-ink/30 underline-offset-4 transition hover:text-ink hover:decoration-ink">Nathia Gali</Link>
+          <a href="/hotels/nathia-gali/location" className="underline decoration-ink/30 underline-offset-4 transition hover:text-ink hover:decoration-ink">Nathia Gali</a>
           <span>· 7,906 ft · Beside PAF Airbase</span>
         </p>
         <h2 className="mt-3 text-2xl leading-[1.05] sm:text-[1.9rem]">

@@ -1,5 +1,5 @@
 // Rule: the website's base path and the refresh-cookie path must agree.
-// The website is served under /booking, so the browser sees auth calls at /booking/api/v1/auth.
+// The website is served under /hotels/nathia-gali, so the browser sees auth calls under that path.
 // If the server sets the cookie on any other path the browser never sends it back and every
 // visitor is silently signed out after 15 minutes. Run: node scripts/check-base-path.js
 const fs = require("fs");

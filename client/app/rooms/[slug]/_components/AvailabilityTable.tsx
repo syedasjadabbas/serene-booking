@@ -102,7 +102,7 @@ export default function AvailabilityTable({ type, stay }: { type: RoomTypeDetail
                   </ul>
                 </td>
                 <td className="px-5 pb-5 pt-2 align-top md:px-4 md:py-5">
-                  <Link href={`/book?${stayToQuery(stay, { room: type.slug, rate: rp.code })}`} className="btn-primary roll-host w-full">
+                  <Link href={`/checkout?${stayToQuery(stay, { room: type.slug, rate: rp.code })}`} className="btn-primary roll-host w-full">
                     <RollText>I&apos;ll reserve</RollText>
                   </Link>
                   <p className="mt-2 text-center text-[11px] text-ink/50">You won&apos;t be charged yet</p>

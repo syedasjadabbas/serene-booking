@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { hotelHome } from "../_lib/hotelHome";
 import SearchBar from "@/global/components/SearchBar";
 import { Parallax } from "@/global/components/motion";
 import { asset } from "@/global/lib/asset";
@@ -162,11 +164,30 @@ export default function EraHero({ initial }: { initial: Stay | null }) {
                 <span className="block overflow-hidden pb-[0.06em] sm:inline-block">
                   <span className="line-rise block" style={{ animationDelay: "290ms" }}>Heights</span>
                 </span>
+                <span className="sr-only"> Nathia Gali</span>
               </h1>
               <p className="caps fade-up mt-5 tracking-[0.32em] text-bone/90" style={{ animationDelay: "500ms" }}>
                 Nathia Gali · 7,906 ft
               </p>
             </Parallax>
+
+            {/* The plan's opening: its line about the hotel and its three buttons */}
+            <p className="fade-up mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-bone/90 sm:text-base" style={{ animationDelay: "650ms" }}>
+              {hotelHome.intro}
+            </p>
+            <div className="fade-up mt-5 flex flex-wrap items-center justify-center gap-2 sm:gap-3" style={{ animationDelay: "750ms" }}>
+              {hotelHome.actions.map((a, i) =>
+                a.own ? (
+                  <Link key={a.label} href={a.href} className={i === 0 ? "btn-gold" : "btn-outline-light"}>
+                    {a.label}
+                  </Link>
+                ) : (
+                  <a key={a.label} href={a.href} className={i === 0 ? "btn-gold" : "btn-outline-light"}>
+                    {a.label}
+                  </a>
+                ),
+              )}
+            </div>
 
             <div className="mt-[4vh] flex w-full max-w-6xl items-center justify-center gap-3 sm:grid sm:grid-cols-[1fr_auto_1fr]">
               <p className="hidden text-left font-display text-[1.6rem] leading-none sm:block">A home</p>

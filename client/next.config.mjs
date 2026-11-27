@@ -8,19 +8,30 @@ if (process.env.VERCEL && !process.env.API_URL) {
   throw new Error("API_URL is not set. Add it in Vercel → Project → Settings → Environment Variables (the API project's URL).");
 }
 
-// Serene Booking lives inside the Serene Heights Group site at /booking (Next.js Multi-Zones):
-// sereneheightsgroup.com/booking/* is rewritten by the group site to this deployment.
-// Set NEXT_PUBLIC_BASE_PATH="" to run at the root instead.
-const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "/booking";
+// Serene Booking is the hotel home of the Serene Heights Group site: the group site serves this app at
+// /hotels/nathia-gali (Next.js Multi-Zones). The plan's hotel pages under that address (accommodation, events,
+// dining, experiences, offers, gallery, location, faq, book, policies, contact, things-to-do) stay with the
+// group site. Set NEXT_PUBLIC_BASE_PATH="" to run at the root instead.
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "/hotels/nathia-gali";
+
+// Pages that repeat a page of the client's site plan go to that page (group-site paths, outside the base path).
+const DUPLICATES = [
+  ["/amenities", "/hotels/nathia-gali/experiences"],
+  ["/floor-plans", "/nathiagali/floor-plans"],
+];
 
 const nextConfig = {
   reactStrictMode: true,
   basePath: BASE_PATH || undefined,
   // Same value for client code (global/lib/asset.ts) so image, icon and API paths match the base path.
   env: { NEXT_PUBLIC_BASE_PATH: BASE_PATH },
-  // On this app's own domain, the bare root forwards to /booking (the group site owns "/" on its domain).
   async redirects() {
-    return BASE_PATH ? [{ source: "/", destination: BASE_PATH, basePath: false, permanent: false }] : [];
+    // On this app's own domain, the bare root forwards to the base path (the group site owns "/" on its domain).
+    const root = BASE_PATH ? [{ source: "/", destination: BASE_PATH, basePath: false, permanent: false }] : [];
+    const plan = BASE_PATH
+      ? DUPLICATES.map(([source, destination]) => ({ source: `${BASE_PATH}${source}`, destination, basePath: false, permanent: false }))
+      : [];
+    return [...root, ...plan];
   },
   poweredByHeader: false,
   // Lets a production build run beside `next dev` without clobbering its .next folder.

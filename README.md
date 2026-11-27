@@ -261,25 +261,46 @@ Deploy, then set the API's `CLIENT_ORIGIN` to this URL and **redeploy the API**.
 
 ---
 
-## Serving inside the Serene Heights Group site (`/booking`)
+## The hotel home of the Serene Heights Group site (`/hotels/nathia-gali`)
 
-The website is built with `basePath: "/booking"` so it can live at **sereneheightsgroup.com/booking** while
-staying its own repo and Vercel project (Next.js Multi-Zones). The group site rewrites `/booking` and
-`/booking/:path*` to this deployment (`BOOKING_ORIGIN` in the group site's Vercel settings).
+The website is built with `basePath: "/hotels/nathia-gali"`: it is the **hotel home** of the client's site plan,
+served at **sereneheightsgroup.com/hotels/nathia-gali**, while staying its own repo and Vercel project (Next.js
+Multi-Zones). The group site sends that address and everything under it to this deployment
+(`BOOKING_ORIGIN` in the group site's Vercel settings), except the plan's hotel pages under it, which stay
+with the group site: accommodation, dining, experiences, events, offers, gallery, location, faq, book
+(Reservations), policies, contact and things-to-do.
 
-| What | Under `/booking` |
+- **Front page** (`client/app/page.tsx`):
+  - It follows the plan's Hotel home board: the opening, A hotel in the highlands, Apartments, Time at the
+    hotel, Nathia Gali, Where Serene Heights takes guests, Why book with the hotel directly, Own a unit on
+    the same site, and Guest questions.
+  - Wording lives in `client/app/_lib/hotelHome.ts`.
+  - The group site's `npm run check` compares it, and the menu and footer, with its plan.
+- **Menu and footer** (`client/global/constants/hotelNav.ts`):
+  - They carry the client's hotel menu and footer.
+  - Their links are group-site paths, written as plain `<a>`, because `next/link` would add the base path.
+- **This app's own pages:** `/rooms`, `/rooms/[slug]`, `/checkout` (moved from `/book`, which is the plan's
+  Reservations page), `/booking/[reference]`, `/manage`, `/login`, `/register` and `/account`.
+- **Pages that repeat a plan page redirect to it:** `/amenities` goes to Experiences, and `/floor-plans` to the
+  Nathia Gali floor plans.
+
+| What | Under `/hotels/nathia-gali` |
 |---|---|
 | Pages and links | `next/link`, the router and `_next` assets get the prefix automatically |
 | Images, icons | go through `asset()` in `client/global/lib/asset.ts` (Next does not prefix string `src`) |
-| API | the browser calls `/booking/api/v1/…`; `next.config.mjs` rewrites it to `API_URL` |
-| Refresh cookie | set on `/booking/api/v1/auth` (`AUTH_COOKIE_PATH`) so the browser sends it back |
-| This app's own domain | `/` redirects to `/booking` |
+| API | the browser calls `/hotels/nathia-gali/api/v1/…`; `next.config.mjs` rewrites it to `API_URL` |
+| Refresh cookie | set on `/hotels/nathia-gali/api/v1/auth` (`AUTH_COOKIE_PATH`) so the browser sends it back |
+| This app's own domain | `/` redirects to `/hotels/nathia-gali` |
 
 `npm run check` (server) includes `check-base-path.js`, which fails if the website base path and the cookie
 path ever disagree. To run the site at its root again, set `NEXT_PUBLIC_BASE_PATH=` (empty) on the website
 and `AUTH_COOKIE_PATH=/api/v1/auth` on the API.
 
-**Deploy order:** API → website (both as below) → group site with `BOOKING_ORIGIN` set to the website's URL.
+**Deploy order:**
+1. Deploy the API.
+2. Deploy the website, with `SITE_URL` set to `https://<group domain>/hotels/nathia-gali`.
+3. Deploy the group site, with `BOOKING_ORIGIN` set to the website's URL.
+
 On the API, add the group domain to `CLIENT_ORIGIN` (comma-separated) and keep `AUTH_COOKIE_PATH` at its default.
 
 ## Configuration

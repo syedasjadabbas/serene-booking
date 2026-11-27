@@ -1,22 +1,24 @@
+import type { Metadata } from "next";
 import EraHero from "./_components/EraHero";
 import EraArch from "./_components/EraArch";
-import EraConcept from "./_components/EraConcept";
 import EraPlace from "./_components/EraPlace";
-import EraResidences from "./_components/EraResidences";
-import EraSpace from "./_components/EraSpace";
-import EraPool from "./_components/EraPool";
-import EraArchitecture from "./_components/EraArchitecture";
-import EraFacts from "./_components/EraFacts";
-import EraCta from "./_components/EraCta";
+import { Apartments, Band, Direct, GuestQuestions, TimeAtHotel } from "./_components/HotelSections";
+import { hotelHome } from "./_lib/hotelHome";
 
 import { isPastStay, parseStay } from "@/global/lib/stay";
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-// Editorial home page: full-screen hero with a season switch, the sky arch with three reasons, the concept,
-// the location, the apartment slider, the space, the architecture, the facts and a closing booking panel.
+export const metadata: Metadata = {
+  title: { absolute: `${hotelHome.title} · Serene Heights Hotels and Resorts` },
+  description: "Furnished hotel apartments in the pines at 7,906 ft, two hours from Islamabad, with rooftop dining and a heated pool planned. Request your dates.",
+};
+
+// The hotel home (/hotels/nathia-gali) in the order of the client's Hotel home board: the opening (hero with
+// the search), A hotel in the highlands (the sky arch), Apartments, Time at the hotel, Nathia Gali, Where
+// Serene Heights takes guests, Why book with the hotel directly, Own a unit on the same site, Guest questions.
 export default async function HomePage({ searchParams }: { searchParams: SearchParams }) {
-  // Dates and guests can arrive in the URL (?checkIn&checkOut&adults…), e.g. from the Serene Heights Group
-  // site's "Check availability" form; pre-fill the hero search with them. Past or invalid dates are ignored.
+  // Dates and guests can arrive in the URL (?checkIn&checkOut&adults…), e.g. from the group site's date bar;
+  // pre-fill the hero search with them. Past or invalid dates are ignored.
   const raw = await searchParams;
   const params = new URLSearchParams();
   for (const [k, v] of Object.entries(raw)) if (typeof v === "string") params.set(k, v);
@@ -30,14 +32,13 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
         <EraHero initial={initial} />
         <EraArch />
       </div>
-      <EraConcept />
+      <Apartments />
+      <TimeAtHotel />
       <EraPlace />
-      <EraResidences />
-      <EraSpace />
-      <EraPool />
-      <EraArchitecture />
-      <EraFacts />
-      <EraCta />
+      <Band which="destinations" />
+      <Direct />
+      <Band which="own" />
+      <GuestQuestions />
     </>
   );
 }

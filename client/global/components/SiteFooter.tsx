@@ -5,10 +5,8 @@ import type { CSSProperties } from "react";
 import { ArrowRight, ArrowUp } from "lucide-react";
 import { usePropertyQuery } from "@/global/api/endpoints/propertyApi";
 import { asset } from "@/global/lib/asset";
+import { hotelFooter } from "@/global/constants/hotelNav";
 import RollText from "./RollText";
-
-// The parent site. On the group domain "/" is the group home; override for other setups.
-const GROUP_URL = process.env.NEXT_PUBLIC_GROUP_URL || "/";
 
 const mark = asset("/brand/mark-cream.png");
 const markStyle = {
@@ -22,11 +20,9 @@ const markStyle = {
   WebkitMaskPosition: "center",
 } as CSSProperties;
 
-const EXPLORE = [
+// This app's own pages, beside the client's hotel footer columns (global/constants/hotelNav.ts).
+const BOOKING = [
   { href: "/rooms", label: "Apartments & rates" },
-  { href: "/amenities", label: "Amenities" },
-  { href: "/floor-plans", label: "Floor plans" },
-  { href: "/contact", label: "Location & contact" },
   { href: "/manage", label: "Manage a booking" },
   { href: "/account", label: "My account" },
 ];
@@ -74,39 +70,40 @@ export default function SiteFooter() {
           </div>
         </div>
 
-        {/* Columns */}
-        <div className="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
+        {/* Columns: reservations, the client's three hotel footer columns, this app's pages and social */}
+        <div className="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-6">
+          <div className="lg:col-span-2">
             <p className="caps text-sky">Reservations</p>
             <a href={`tel:${digits(phone)}`} className="mt-4 block font-display text-3xl leading-none transition hover:text-sky">
               {phone}
             </a>
             {whatsapp && <p className="mt-3 text-sm text-bone/65">WhatsApp {whatsapp}</p>}
-            <p className="mt-1 text-sm text-bone/65">Front desk open 24/7</p>
-          </div>
-          <div>
-            <p className="caps text-sky">The resort</p>
-            <p className="mt-4 max-w-[16rem] text-sm leading-relaxed text-bone/80">{p?.address ?? "Kala Bagh Air Base Road, Nathia Gali"}</p>
-            {p?.contact.headOffice && <p className="mt-3 max-w-[16rem] text-sm leading-relaxed text-bone/55">Head office: {p.contact.headOffice}</p>}
-          </div>
-          <nav aria-label="Footer">
-            <p className="caps text-sky">Explore</p>
-            <ul className="mt-4 space-y-2.5">
-              {EXPLORE.map((l) => (
+            <p className="mt-3 max-w-[16rem] text-sm leading-relaxed text-bone/65">{p?.address ?? "Kala Bagh Air Base Road, Nathia Gali"}</p>
+            <ul className="mt-5 space-y-2.5">
+              {BOOKING.map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className="roll-host text-sm text-bone/80 hover:text-bone">
                     <RollText>{l.label}</RollText>
                   </Link>
                 </li>
               ))}
-              {/* Plain <a>: the group site sits outside this app's /booking base path. */}
-              <li>
-                <a href={GROUP_URL} className="roll-host text-sm text-bone/80 hover:text-bone">
-                  <RollText>Serene Heights Group ↗</RollText>
-                </a>
-              </li>
             </ul>
-          </nav>
+          </div>
+          {/* The client's hotel footer. Group-site pages, outside this app's base path: plain <a>. */}
+          {hotelFooter.columns.map((col) => (
+            <nav key={col.title} aria-label={col.title}>
+              <p className="caps text-sky">{col.title}</p>
+              <ul className="mt-4 space-y-2.5">
+                {col.links.map((l) => (
+                  <li key={l.href}>
+                    <a href={l.href} className="roll-host text-sm text-bone/80 hover:text-bone">
+                      <RollText>{l.label}</RollText>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
           <div>
             <p className="caps text-sky">Follow</p>
             <ul className="mt-4 space-y-2.5">
@@ -129,9 +126,18 @@ export default function SiteFooter() {
 
       {/* Legal bar */}
       <div className="container-page flex flex-col gap-4 border-t border-bone/15 py-6 text-xs text-bone/50 sm:flex-row sm:items-center sm:justify-between">
-        <p>
-          © {new Date().getFullYear()} Serene Heights Nathia Gali · Developed by {p?.developer ?? "DM Consortium"} · Prices in Pakistani rupees
-        </p>
+        <div className="flex flex-col gap-2">
+          <ul className="flex flex-wrap gap-x-5 gap-y-1">
+            {hotelFooter.legal.map((l) => (
+              <li key={l.href}>
+                <a href={l.href} className="hover:text-bone">{l.label}</a>
+              </li>
+            ))}
+          </ul>
+          <p>
+            © {new Date().getFullYear()} Serene Heights Nathia Gali · Developed by {p?.developer ?? "DM Consortium"} · Prices in Pakistani rupees
+          </p>
+        </div>
         <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="roll-host caps flex items-center gap-2 text-bone/80 hover:text-bone">
           <RollText>Back to top</RollText> <ArrowUp className="h-3.5 w-3.5" />
         </button>

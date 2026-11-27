@@ -9,16 +9,11 @@ import { useLogoutMutation } from "@/global/api/endpoints/authApi";
 import { usePropertyQuery } from "@/global/api/endpoints/propertyApi";
 import { asset } from "@/global/lib/asset";
 import { cn } from "@/global/lib/cn";
+import { hotelHeader, hotelMenu } from "@/global/constants/hotelNav";
 import RollText from "./RollText";
 
-const NAV = [
-  { href: "/", label: "Home" },
-  { href: "/rooms", label: "Apartments" },
-  { href: "/amenities", label: "Amenities" },
-  { href: "/floor-plans", label: "Floor plans" },
-  { href: "/contact", label: "Location & contact" },
-  { href: "/manage", label: "Find a booking" },
-];
+// The menu carries the client's hotel menu (group-site pages, so plain <a> links), then "Own with us".
+const NAV = [...hotelMenu, { ...hotelHeader.cross }];
 
 /**
  * Editorial site chrome, fixed over every page:
@@ -210,10 +205,21 @@ function MenuOverlay({ onClose }: { onClose: () => void }) {
           <ul className="space-y-1">
             {NAV.map((n, i) => (
               <li key={n.href} className="menu-item" style={{ "--i": i } as CSSProperties}>
-                <Link href={n.href} onClick={onClose} className="group flex items-baseline gap-5 py-1">
+                <a href={n.href} onClick={onClose} className="group flex items-baseline gap-5 py-1">
                   <span className="caps w-6 text-sky/70">0{i + 1}</span>
                   <span className="font-display text-[2.1rem] font-medium uppercase leading-none transition group-hover:translate-x-2 group-hover:text-sky sm:text-6xl">{n.label}</span>
-                </Link>
+                </a>
+                {"items" in n && n.items && (
+                  <ul className="mb-3 ml-11 mt-1 flex flex-wrap gap-x-6 gap-y-1">
+                    {n.items.map((s) => (
+                      <li key={s.href}>
+                        <a href={s.href} onClick={onClose} className="text-sm text-bone/70 underline-offset-4 hover:text-sky hover:underline">
+                          {s.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))}
           </ul>
@@ -221,8 +227,11 @@ function MenuOverlay({ onClose }: { onClose: () => void }) {
 
         <div className="mt-12 grid gap-8 border-t border-bone/15 pt-8 sm:grid-cols-3">
           <div>
-            <p className="caps text-sky">Reservations</p>
+            <a href={hotelHeader.cta.href} onClick={onClose} className="caps text-sky underline-offset-4 hover:underline">
+              {hotelHeader.cta.label}
+            </a>
             <a href={`tel:${phone.replace(/[^0-9+]/g, "")}`} className="mt-2 block font-display text-3xl">{phone}</a>
+            <Link href="/manage" onClick={onClose} className="mt-2 block text-sm underline-offset-4 hover:underline">Find a booking</Link>
           </div>
           <div>
             <p className="caps text-sky">Your account</p>
