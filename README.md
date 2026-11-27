@@ -198,7 +198,10 @@ Two Vercel projects from this one repository, plus a managed Postgres database:
 
 ### 1. Create the database (Neon)
 
-Create a Neon project and copy **two** connection strings:
+The simplest way is from the API project in Vercel: **Storage → Create Database → Neon**, in the API's region,
+connected to `serene-booking-api`. Vercel then adds `DATABASE_URL` (pooled) and related variables to that project
+itself; leave them as they are. Whichever way you create it, copy **two** connection strings from Neon's
+**Connect** dialog:
 
 - **Pooled** (the host contains `-pooler`): used by the API on Vercel. Append `&pgbouncer=true&connection_limit=1`.
 - **Direct** (no `-pooler`): used only from your machine for migrations.
@@ -212,7 +215,10 @@ cd server
 npm run db:migrate            # creates tables + the no-double-booking constraint
 npm run db:seed               # dry run: shows what will be created
 npm run db:seed -- --apply    # 5 apartment types, 130 apartments, rate plans, seasons
+# or both at once:            npm run db:setup
 ```
+
+On Windows, if PowerShell blocks `npm` ("running scripts is disabled on this system"), use `npm.cmd` instead.
 
 Do **not** add demo bookings to the live database. `db:demo` refuses non-local databases anyway.
 
@@ -230,10 +236,10 @@ Vercel → **Add New → Project** → import the repo → **Root Directory: `se
 
 | Variable | Value |
 | --- | --- |
-| `DATABASE_URL` | Neon **pooled** URL `…?sslmode=require&pgbouncer=true&connection_limit=1` |
+| `DATABASE_URL` | Neon **pooled** URL `…?sslmode=require&pgbouncer=true&connection_limit=1` (already set if the database was created from Vercel → Storage) |
 | `JWT_ACCESS_SECRET` | secret #1 |
 | `PROXY_SECRET` | secret #2 (must match the website) |
-| `CLIENT_ORIGIN` | the website URL (fill in after step 5, then redeploy) |
+| `CLIENT_ORIGIN` | the group site and the website, comma-separated, e.g. `https://serene-heights-group.vercel.app,https://serene-booking-web.vercel.app` |
 | *(optional)* `TAX_PERCENT`, `WEEKEND_UPLIFT_PERCENT`, `PAYMENTS_ENABLED`… | see [Configuration](#configuration) |
 
 Deploy, then open `https://<api-project>.vercel.app/api/v1/health`. It should return `{"success":true,...}`.
@@ -246,15 +252,21 @@ Vercel → **Add New → Project** → same repo → **Root Directory: `client`*
 | --- | --- |
 | `API_URL` | `https://<api-project>.vercel.app` (**required**: the build fails without it) |
 | `PROXY_SECRET` | secret #2 (same as the API) |
-| `SITE_URL` | `https://<web-project>.vercel.app` or your custom domain |
+| `SITE_URL` | the public address of the hotel home, e.g. `https://serene-heights-group.vercel.app/hotels/nathia-gali` |
 
-Deploy, then set the API's `CLIENT_ORIGIN` to this URL and **redeploy the API**.
+Deploy, then make sure the API's `CLIENT_ORIGIN` includes this URL and **redeploy the API**.
+
+**Connect both projects to Git.** In each project, open **Settings → Git** and connect
+`syedasjadabbas/serene-booking`, so every push to `main` deploys. A project that was uploaded with the Vercel CLI
+(its deployments show `>_` instead of a branch) does **not** redeploy on push, and **Redeploy** only rebuilds that
+old upload. After connecting, use **Deployments → Create Deployment → `main`** once.
 
 ### 6. Go-live checklist
 
 - [ ] Search, book, find booking and cancel work on the live URL
 - [ ] Real nightly rates, policies and WhatsApp number confirmed (see [placeholders](#content--placeholders))
-- [ ] Custom domain added to the website project, then `SITE_URL` and `CLIENT_ORIGIN` updated to it
+- [ ] Custom domain on the group site, then `SITE_URL` (website) and `CLIENT_ORIGIN` (API) updated to it
+- [ ] Opening date confirmed by the client before live bookings are taken: the group site's hotel pages still say the hotel is not open
 - [ ] `PAYMENTS_ENABLED` stays `false` until a gateway is integrated
 
 **Serverless notes:** each API function instance keeps its own in-memory cache, which is fine at hotel scale. Add `REDIS_URL` if you later need a shared cache. Rate limits are per instance and keyed on the real visitor IP via `PROXY_SECRET`.
